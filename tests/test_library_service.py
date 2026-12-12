@@ -787,3 +787,130 @@ class TestListOverdue:
         with pytest.raises(ValueError):
             service.list_overdue(today=invalid_today)
 
+
+class TestCatalogAndLoanQueries:
+    def test_list_books_empty(self, service):
+        assert service.list_books() == []
+
+    def test_list_books_returns_all_books(self, service, repos, sample_book):
+        second_book = Book(
+            title="Clean Code",
+            author="Robert C. Martin",
+            isbn="978-0132350884",
+        )
+        repos["book_repo"].add(second_book)
+
+        books = service.list_books()
+        assert len(books) == 2
+        assert sample_book in books
+        assert second_book in books
+
+    def test_get_loan_success(self, service, repos, sample_book):
+        copy = Copy(copy_id="COPY-001", book=sample_book, is_available=True)
+        repos["copy_repo"].add(copy)
+        created = service.checkout(isbn=sample_book.isbn, borrower_name="Alice")
+
+        fetched = service.get_loan(created.loan_id)
+        assert fetched == created
+
+    def test_get_loan_trims_whitespace(self, service, repos, sample_book):
+        copy = Copy(copy_id="COPY-001", book=sample_book, is_available=True)
+        repos["copy_repo"].add(copy)
+        created = service.checkout(isbn=sample_book.isbn, borrower_name="Alice")
+
+        fetched = service.get_loan(f"  {created.loan_id}  ")
+        assert fetched == created
+
+    def test_get_loan_unknown_raises_loan_not_found(self, service):
+        with pytest.raises(LoanNotFoundError):
+            service.get_loan("LOAN-DOES-NOT-EXIST")
+
+    @pytest.mark.parametrize("invalid_id", ["", "   ", None, 123])
+    def test_get_loan_invalid_id_raises_value_error(self, service, invalid_id):
+        with pytest.raises(ValueError):
+            service.get_loan(invalid_id)
+
+
+class TestSearchBooks:
+    def test_scoring_and_descending_order(self, service, repos):
+        exact_title = Book(title="Python", author="John Smith", isbn="ISBN-1")  # 15
+        title_and_author = Book(
+            title="Learning Python", author="Python Author", isbn="ISBN-2"
+        )  # 8
+        partial_title = Book(
+            title="Python Programming", author="Jane Doe", isbn="ISBN-3"
+        )  # 5
+        author_only = Book(
+            title="Effective Java", author="Python Author", isbn="ISBN-4"
+        )  # 3
+        unrelated = Book(
+            title="Clean Architecture", author="Robert C. Martin", isbn="ISBN-5"
+        )  # 0
+
+        for book in [unrelated, author_only, partial_title, title_and_author, exact_title]:
+            repos["book_repo"].add(book)
+
+        results = service.search_books("python")
+
+        assert results == [
+            exact_title,
+            title_and_author,
+            partial_title,
+            author_only,
+        ]
+        assert unrelated not in results
+
+    def test_exact_title_and_author_combined_score(self, service, repos):
+        both = Book(title="Python", author="Python Master", isbn="ISBN-1")  # 18
+        exact_only = Book(title="Python", author="Someone Else", isbn="ISBN-2")  # 15
+        repos["book_repo"].add(exact_only)
+        repos["book_repo"].add(both)
+
+        results = service.search_books("python")
+        assert results == [both, exact_only]
+
+    def test_case_insensitive_and_whitespace_normalized(self, service, repos):
+        book = Book(title="Python Programming", author="Guido van Rossum", isbn="ISBN-1")
+        repos["book_repo"].add(book)
+
+        assert service.search_books("  PYTHON   PROGRAMMING  ") == [book]
+        assert service.search_books("gUiDo") == [book]
+
+    def test_alphabetical_tie_breaking_on_equal_scores(self, service, repos):
+        book_c = Book(title="Zebra Python", author="Author A", isbn="ISBN-3")  # 5
+        book_a = Book(title="Alpha Python", author="Author B", isbn="ISBN-1")  # 5
+        book_b = Book(title="Middle Python", author="Author C", isbn="ISBN-2")  # 5
+        for book in [book_c, book_a, book_b]:
+            repos["book_repo"].add(book)
+
+        results = service.search_books("python")
+        assert results == [book_a, book_b, book_c]
+
+    def test_no_matching_books_returns_empty_list(self, service, repos, sample_book):
+        assert service.search_books("quantum-computing") == []
+
+    @pytest.mark.parametrize("invalid_query", ["", "   ", "\t\n", None, 42])
+    def test_empty_or_invalid_query_raises_value_error(self, service, invalid_query):
+        with pytest.raises(ValueError):
+            service.search_books(invalid_query)
+
+    def test_search_returns_at_most_top_10_results(self, service, repos):
+        # 12 matching books; 1 exact match (15), 11 partial matches (5)
+        exact = Book(title="Data", author="Author Z", isbn="ISBN-00")
+        repos["book_repo"].add(exact)
+        for i in range(1, 13):
+            repos["book_repo"].add(
+                Book(
+                    title=f"Data Systems {i:02d}",
+                    author=f"Author {i}",
+                    isbn=f"ISBN-{i:02d}",
+                )
+            )
+
+        results = service.search_books("data")
+        assert len(results) == 10
+        assert results[0] == exact
+        assert results[1].title == "Data Systems 01"
+        assert results[9].title == "Data Systems 09"
+
+

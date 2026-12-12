@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from typing import Optional
 import uuid
 
-from models import Loan
+from models import Book, Loan
 from store import BookRepository, CopyRepository, LoanRepository
 
 LOAN_PERIOD_DAYS: int = 14
@@ -263,4 +263,83 @@ class LibraryService:
             for loan in self._loan_repo.list_all()
             if not loan.returned and loan.due_date < today
         ]
+
+    def list_books(self) -> list[Book]:
+        """Return all books currently in the catalog."""
+        return self._book_repo.list_all()
+
+    def get_loan(self, loan_id: str) -> Loan:
+        """
+        Retrieve a loan record by its unique identifier.
+
+        Args:
+            loan_id: Unique identifier of the loan.
+
+        Returns:
+            The matching Loan record.
+
+        Raises:
+            ValueError: If loan_id is empty or invalid.
+            LoanNotFoundError: If no loan exists with the given ID.
+        """
+        if not loan_id or not isinstance(loan_id, str) or not loan_id.strip():
+            raise ValueError("Loan ID must be a non-empty string.")
+
+        clean_loan_id = loan_id.strip()
+        loan = self._loan_repo.get(clean_loan_id)
+        if loan is None:
+            raise LoanNotFoundError(f"Loan with ID '{clean_loan_id}' not found.")
+        return loan
+
+    def search_books(self, query: str) -> list[Book]:
+        """
+        Search catalog books by title and author using relevance-ranked scoring.
+
+        Scoring rules (case-insensitive, additive):
+            - +10 points for an exact title match
+            - +5 points if the title contains the query
+            - +3 points if the author contains the query
+
+        Results with zero relevance are excluded. Matching books are sorted
+        by descending relevance score, with alphabetical title order as a
+        deterministic tie-breaker, and capped at the top 10 results.
+
+        Args:
+            query: Non-empty search string.
+
+        Returns:
+            Up to 10 matching Book records ordered by descending relevance.
+
+        Raises:
+            ValueError: If query is not a string, is empty, or is whitespace-only.
+        """
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("Search query must be a non-empty string.")
+
+        normalized_query = " ".join(query.split()).lower()
+
+        def _score_book(book: Book) -> int:
+            score = 0
+            title_lower = book.title.lower()
+            author_lower = book.author.lower()
+            if title_lower == normalized_query:
+                score += 10
+            if normalized_query in title_lower:
+                score += 5
+            if normalized_query in author_lower:
+                score += 3
+            return score
+
+        scored: list[tuple[int, Book]] = []
+        for book in self._book_repo.list_all():
+            score = _score_book(book)
+            if score > 0:
+                scored.append((score, book))
+
+        ranked = sorted(
+            scored,
+            key=lambda item: (-item[0], item[1].title.lower(), item[1].isbn),
+        )
+        return [book for _, book in ranked[:10]]
+
 
