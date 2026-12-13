@@ -1,7 +1,9 @@
 """
-FastAPI application factory and exception-to-HTTP mapping for ShelfSpace.
+FastAPI application factory, storage configuration, and exception-to-HTTP mapping for ShelfSpace.
 """
 
+from contextlib import asynccontextmanager
+import os
 from pathlib import Path
 from typing import Optional
 from fastapi import FastAPI, Request
@@ -10,6 +12,12 @@ from fastapi.staticfiles import StaticFiles
 
 from api.routes import router
 from data.seed import seed_library
+from database.sqlite_store import (
+    SqliteBookRepository,
+    SqliteCopyRepository,
+    SqliteDatabase,
+    SqliteLoanRepository,
+)
 from library_service import (
     BookNotFoundError,
     DuplicateLoanIdError,
@@ -20,19 +28,60 @@ from library_service import (
 )
 from store import BookRepository, CopyRepository, LoanRepository
 
+SUPPORTED_STORAGE_BACKENDS = ("sqlite", "memory")
 
-def _build_default_service(seed: bool = True) -> LibraryService:
-    """Create a fresh LibraryService with isolated in-memory repositories."""
+
+def get_storage_backend(explicit_storage: Optional[str] = None) -> str:
+    """Resolve the configured storage backend ('sqlite' or 'memory')."""
+    raw = (
+        explicit_storage
+        if explicit_storage is not None
+        else os.environ.get("SHELFSPACE_STORAGE", "sqlite")
+    )
+    backend = raw.strip().lower()
+    if backend not in SUPPORTED_STORAGE_BACKENDS:
+        raise ValueError(
+            f"Unsupported SHELFSPACE_STORAGE '{raw}'. "
+            f"Expected one of: {', '.join(SUPPORTED_STORAGE_BACKENDS)}."
+        )
+    return backend
+
+
+def _build_default_service(
+    seed: bool = True,
+    storage: Optional[str] = None,
+    db_path: Optional[str | Path] = None,
+) -> tuple[LibraryService, Optional[SqliteDatabase]]:
+    """Create a LibraryService backed by the configured storage implementation."""
+    backend = get_storage_backend(storage)
+
+    if backend == "sqlite":
+        db = SqliteDatabase(db_path=db_path)
+        db.init_schema()
+        book_repo = SqliteBookRepository(db)
+        copy_repo = SqliteCopyRepository(db)
+        loan_repo = SqliteLoanRepository(db)
+        if seed:
+            seed_library(book_repo, copy_repo)
+        service = LibraryService(
+            book_repo=book_repo,
+            copy_repo=copy_repo,
+            loan_repo=loan_repo,
+            transaction_manager=db.transaction,
+        )
+        return service, db
+
     book_repo = BookRepository()
     copy_repo = CopyRepository()
     loan_repo = LoanRepository()
     if seed:
         seed_library(book_repo, copy_repo)
-    return LibraryService(
+    service = LibraryService(
         book_repo=book_repo,
         copy_repo=copy_repo,
         loan_repo=loan_repo,
     )
+    return service, None
 
 
 def _register_exception_handlers(app: FastAPI) -> None:
@@ -78,6 +127,8 @@ def _register_exception_handlers(app: FastAPI) -> None:
 def create_app(
     service: Optional[LibraryService] = None,
     seed: bool = True,
+    storage: Optional[str] = None,
+    db_path: Optional[str | Path] = None,
 ) -> FastAPI:
     """
     Create and configure a ShelfSpace FastAPI application instance.
@@ -85,21 +136,44 @@ def create_app(
     Args:
         service: Optional pre-configured LibraryService for isolated testing.
         seed: Whether to seed the default repositories when service is omitted.
+        storage: Optional storage backend override ('sqlite' or 'memory').
+        db_path: Optional SQLite database file path override.
 
     Returns:
         Configured FastAPI application.
     """
+    if service is not None:
+        resolved_service = service
+        db_instance: Optional[SqliteDatabase] = None
+        active_backend = "custom"
+    else:
+        active_backend = get_storage_backend(storage)
+        resolved_service, db_instance = _build_default_service(
+            seed=seed,
+            storage=active_backend,
+            db_path=db_path,
+        )
+
+    @asynccontextmanager
+    async def lifespan(app_instance: FastAPI):
+        if db_instance is not None:
+            db_instance.init_schema()
+        yield
+        if db_instance is not None:
+            db_instance.close()
+
     application = FastAPI(
         title="ShelfSpace API",
         description=(
             "REST API for the ShelfSpace library lending system, supporting book "
-            "catalog browsing, relevance-ranked search, checkouts, and returns."
+            "catalog browsing, relevance-ranked search, checkouts, returns, and cache stats."
         ),
-        version="2.0.0",
+        version="3.0.0",
+        lifespan=lifespan,
     )
-    application.state.library_service = (
-        service if service is not None else _build_default_service(seed=seed)
-    )
+    application.state.library_service = resolved_service
+    application.state.database = db_instance
+    application.state.storage_backend = active_backend
     _register_exception_handlers(application)
     application.include_router(router)
 

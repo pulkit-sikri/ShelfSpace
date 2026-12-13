@@ -57,8 +57,13 @@ coverage.xml
 .DS_Store
 Thumbs.db
 
-# Local environment, logs, and AI-assisted task trackers
+# Local environment, logs, databases, and AI-assisted task trackers
 .env.*
 *.log
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
 WEEK_2_TASKS.md
 FRONTEND_TASKS.md

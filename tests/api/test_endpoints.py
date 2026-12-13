@@ -17,15 +17,15 @@ from store import BookRepository, CopyRepository, LoanRepository
 
 @pytest.fixture
 def seeded_client() -> TestClient:
-    """Provide a TestClient backed by a freshly seeded, isolated app."""
-    app = create_app(seed=True)
+    """Provide a TestClient backed by a freshly seeded, isolated in-memory app."""
+    app = create_app(seed=True, storage="memory")
     return TestClient(app)
 
 
 @pytest.fixture
 def empty_client() -> TestClient:
-    """Provide a TestClient backed by an empty, unseeded app."""
-    app = create_app(seed=False)
+    """Provide a TestClient backed by an empty, unseeded in-memory app."""
+    app = create_app(seed=False, storage="memory")
     return TestClient(app)
 
 
@@ -48,7 +48,7 @@ class TestOpenAPIDocumentation:
 
         css_resp = seeded_client.get("/static/style.css")
         assert css_resp.status_code == 200
-        assert "ShelfSpace Design System" in css_resp.text
+        assert "ShelfSpace SaaS Design System" in css_resp.text
 
         js_resp = seeded_client.get("/static/app.js")
         assert js_resp.status_code == 200
@@ -333,8 +333,8 @@ class TestSearchEndpoint:
 
 class TestAppIsolation:
     def test_separate_apps_do_not_share_state(self):
-        client_a = TestClient(create_app(seed=True))
-        client_b = TestClient(create_app(seed=True))
+        client_a = TestClient(create_app(seed=True, storage="memory"))
+        client_b = TestClient(create_app(seed=True, storage="memory"))
 
         # Exhaust the single available copy of 9780137081073 in client_a
         resp_a = client_a.post(
@@ -351,3 +351,74 @@ class TestAppIsolation:
             json={"isbn": "9780137081073", "borrower_name": "Bob"},
         )
         assert resp_b.status_code == 201
+
+
+class TestStatsEndpoint:
+    def test_stats_initial_zero_requests(self, seeded_client: TestClient):
+        resp = seeded_client.get("/stats")
+        assert resp.status_code == 200
+        assert resp.json() == {
+            "cache_hits": 0,
+            "cache_misses": 0,
+            "cache_size": 0,
+            "max_cache_size": 100,
+            "hit_rate": 0.0,
+        }
+
+    def test_stats_updates_on_search_and_invalidation(self, seeded_client: TestClient):
+        # First search: miss
+        assert seeded_client.get("/books/search?q=python").status_code == 200
+        # Second identical search: hit
+        assert seeded_client.get("/books/search?q=PYTHON").status_code == 200
+
+        stats = seeded_client.get("/stats").json()
+        assert stats["cache_misses"] == 1
+        assert stats["cache_hits"] == 1
+        assert stats["cache_size"] == 1
+        assert stats["hit_rate"] == 0.5
+
+        # Checkout invalidates cache entries but preserves cumulative hits/misses
+        checkout = seeded_client.post(
+            "/checkout",
+            json={"isbn": "9780132350884", "borrower_name": "Alex"},
+        )
+        assert checkout.status_code == 201
+
+        stats_after = seeded_client.get("/stats").json()
+        assert stats_after["cache_size"] == 0
+        assert stats_after["cache_hits"] == 1
+        assert stats_after["cache_misses"] == 1
+        assert stats_after["hit_rate"] == 0.5
+
+
+class TestRemasterEndpoints:
+    def test_get_book_detail_and_availability(self, seeded_client: TestClient):
+        resp = seeded_client.get("/books/9780132350884")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["title"] == "Clean Code"
+        assert data["total_copies"] == 2
+        assert data["available_copies"] == 2
+
+        assert seeded_client.get("/books/9999999999999").status_code == 404
+
+    def test_list_loans_and_overview(self, seeded_client: TestClient):
+        overview_before = seeded_client.get("/overview").json()
+        assert overview_before["total_books"] == len(SEED_CATALOG)
+        assert overview_before["active_loans"] == 0
+        assert overview_before["storage_backend"] == "memory"
+
+        checkout = seeded_client.post(
+            "/checkout",
+            json={"isbn": "9780132350884", "borrower_name": "Alex"},
+        )
+        assert checkout.status_code == 201
+
+        loans = seeded_client.get("/loans").json()
+        assert loans["total"] == 1
+        assert loans["items"][0]["borrower_name"] == "Alex"
+        assert loans["items"][0]["returned"] is False
+
+        overview_after = seeded_client.get("/overview").json()
+        assert overview_after["active_loans"] == 1
+        assert overview_after["available_copies"] == overview_before["available_copies"] - 1

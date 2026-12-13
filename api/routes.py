@@ -6,15 +6,18 @@ routes handle request parsing, dependency injection, and response serialization.
 """
 
 import math
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 
 from api.dependencies import get_library_service
 from api.schemas import (
     BookResponse,
+    CacheStatsResponse,
     CheckoutRequest,
     CheckoutResponse,
     ErrorResponse,
     LoanResponse,
+    LoansListResponse,
+    OverviewResponse,
     PaginatedBooksResponse,
     ReturnResponse,
     SearchResponse,
@@ -22,6 +25,11 @@ from api.schemas import (
 from library_service import LibraryService
 
 router = APIRouter()
+
+
+def _loan_to_response(loan, service: LibraryService) -> LoanResponse:
+    is_overdue = not loan.returned and loan.due_date < service.current_date()
+    return LoanResponse.from_domain(loan, is_overdue=is_overdue)
 
 
 @router.post(
@@ -85,11 +93,44 @@ def search_books(
 ) -> SearchResponse:
     """Search books in the catalog using LibraryService relevance ranking."""
     matches = service.search_books(q)
+    availability = service.get_book_availability()
     normalized_query = " ".join(q.split())
     return SearchResponse(
         query=normalized_query,
         count=len(matches),
-        results=[BookResponse.from_domain(book) for book in matches],
+        results=[
+            BookResponse.from_domain(
+                book,
+                total_copies=availability.get(book.isbn, (0, 0))[0],
+                available_copies=availability.get(book.isbn, (0, 0))[1],
+            )
+            for book in matches
+        ],
+    )
+
+
+@router.get(
+    "/books/{isbn}",
+    response_model=BookResponse,
+    status_code=200,
+    summary="Retrieve a book by ISBN",
+    description="Returns bibliographic details and physical copy availability for a book.",
+    responses={
+        404: {"model": ErrorResponse, "description": "Book not found."},
+        422: {"model": ErrorResponse, "description": "Invalid ISBN."},
+    },
+)
+def get_book(
+    isbn: str,
+    service: LibraryService = Depends(get_library_service),
+) -> BookResponse:
+    """Retrieve a single book with copy availability counts."""
+    book = service.get_book(isbn)
+    total_copies, available_copies = service.get_book_availability().get(book.isbn, (0, 0))
+    return BookResponse.from_domain(
+        book,
+        total_copies=total_copies,
+        available_copies=available_copies,
     )
 
 
@@ -110,11 +151,19 @@ def list_books(
 ) -> PaginatedBooksResponse:
     """Return a paginated slice of books from the catalog."""
     all_books = service.list_books()
+    availability = service.get_book_availability()
     total = len(all_books)
     total_pages = math.ceil(total / page_size) if total > 0 else 0
     start = (page - 1) * page_size
     end = start + page_size
-    page_items = [BookResponse.from_domain(book) for book in all_books[start:end]]
+    page_items = [
+        BookResponse.from_domain(
+            book,
+            total_copies=availability.get(book.isbn, (0, 0))[0],
+            available_copies=availability.get(book.isbn, (0, 0))[1],
+        )
+        for book in all_books[start:end]
+    ]
 
     return PaginatedBooksResponse(
         items=page_items,
@@ -123,6 +172,22 @@ def list_books(
         total=total,
         total_pages=total_pages,
     )
+
+
+@router.get(
+    "/loans",
+    response_model=LoansListResponse,
+    status_code=200,
+    summary="List all loans",
+    description="Returns all loan records with overdue status indicators.",
+)
+def list_loans(
+    service: LibraryService = Depends(get_library_service),
+) -> LoansListResponse:
+    """List all loan records."""
+    loans = service.list_loans()
+    items = [_loan_to_response(loan, service) for loan in reversed(loans)]
+    return LoansListResponse(items=items, total=len(items))
 
 
 @router.get(
@@ -142,4 +207,35 @@ def get_loan(
 ) -> LoanResponse:
     """Retrieve a loan record by its unique identifier."""
     loan = service.get_loan(loan_id=loan_id)
-    return LoanResponse.from_domain(loan)
+    return _loan_to_response(loan, service)
+
+
+@router.get(
+    "/overview",
+    response_model=OverviewResponse,
+    status_code=200,
+    summary="Get library inventory and lending overview",
+    description="Returns real-time catalog, copy availability, and loan counts.",
+)
+def get_overview(
+    request: Request,
+    service: LibraryService = Depends(get_library_service),
+) -> OverviewResponse:
+    """Return real-time library overview metrics."""
+    overview = service.get_library_overview()
+    backend = getattr(request.app.state, "storage_backend", "unknown")
+    return OverviewResponse(**overview, storage_backend=backend)
+
+
+@router.get(
+    "/stats",
+    response_model=CacheStatsResponse,
+    status_code=200,
+    summary="Get search cache statistics",
+    description="Returns cumulative hit/miss counts, current size, capacity, and hit rate for the LRU search cache.",
+)
+def get_stats(
+    service: LibraryService = Depends(get_library_service),
+) -> CacheStatsResponse:
+    """Retrieve LRU search cache statistics."""
+    return CacheStatsResponse(**service.get_cache_stats())

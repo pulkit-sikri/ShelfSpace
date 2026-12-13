@@ -184,21 +184,23 @@ All internal dictionaries (`_books`, `_copies`, `_loans`) remain private; neithe
 ## 8. Test Architecture & Verification
 
 - **Unit & Service Tests (`tests/test_models.py`, `tests/test_store.py`, `tests/test_library_service.py`):** 108 tests (88 Week 1 + 20 Week 2 service tests).
-- **API Integration Tests (`tests/api/test_endpoints.py`):** 34 tests using `FastAPI` `TestClient` against fresh `create_app()` instances for full test isolation.
+- **Cache Tests (`tests/cache/test_lru_cache.py`):** 9 unit and instrumented service-cache tests.
+- **SQLite Persistence & Concurrency Tests (`tests/database/test_sqlite_persistence.py`):** 7 integration tests using temporary SQLite database files.
+- **API Integration Tests (`tests/api/test_endpoints.py`):** 39 tests using `FastAPI` `TestClient` (including `/stats`, `/overview`, `/loans`, `/books/{isbn}`, and static frontend serving).
 - **Run Commands:**
-  - `.\.venv\Scripts\python.exe -m pytest -v` (142 passed)
-  - `.\.venv\Scripts\python.exe -m pytest -W error` (142 passed, 0 warnings)
+  - `.\.venv\Scripts\python.exe -m pytest -v` (163 passed)
+  - `.\.venv\Scripts\python.exe -m pytest -W error` (163 passed, 0 warnings)
 
 ---
 
 ## 9. Known Limitations & Future Extension Points
 
 ### Known Limitations
-- **In-Memory Storage:** State resets on application restart; no SQLite/SQL persistence yet.
-- **Single-Process Execution:** No concurrency locks or distributed state.
+- **Single-Node SQLite:** Default persistence uses local SQLite (`shelfspace.db`) with `BEGIN IMMEDIATE` locking, suited for single-node deployments.
 - **No Authentication:** Endpoints are open without user accounts or authorization.
+- **Copy Availability Not in `BookResponse`:** `GET /books` and `GET /books/search` return bibliographic metadata (`title`, `author`, `isbn`) without per-book copy counts.
 
 ### Future Extension Points
-- **Persistent Repositories:** Implement SQLite/PostgreSQL adapters matching `BookRepository`, `CopyRepository`, and `LoanRepository` interfaces.
+- **Client-Server SQL:** Swap `SqliteDatabase` for PostgreSQL/SQLAlchemy repositories using the same repository contracts.
 - **Catalog Management Endpoints:** Add `POST /books` and `POST /copies` routes.
-- **Authentication, Caching & Logging:** Add FastAPI middleware/dependencies without altering `LibraryService` core rules.
+- **Authentication & Rate Limiting:** Add FastAPI middleware/dependencies without altering `LibraryService` core rules.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShelfSpace — Library Lending Desk</title>
+  <title>ShelfSpace — Library Management</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,401 +13,637 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Mobile Top Bar -->
-    <header class="mobile-header">
-      <button
-        type="button"
-        id="nav-toggle"
-        class="icon-btn"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="sidebar"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-      <div class="brand brand--compact">
-        <span class="brand__mark" aria-hidden="true"></span>
-        <span class="brand__name">ShelfSpace</span>
-      </div>
-      <a href="/docs" target="_blank" rel="noopener noreferrer" class="mobile-docs-link">API</a>
-    </header>
-
+  <div class="app-shell" id="app-shell">
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
-    <!-- Sidebar Navigation -->
+    <!-- Collapsible Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
-      <div class="sidebar__header">
-        <div class="brand">
-          <span class="brand__mark" aria-hidden="true"></span>
-          <div>
-            <span class="brand__name">ShelfSpace</span>
-            <span class="brand__tag">Lending Desk</span>
-          </div>
+      <div class="sidebar__top">
+        <div class="sidebar__brand-row">
+          <button type="button" class="brand-btn" data-nav="dashboard" aria-label="Go to Dashboard">
+            <span class="brand__mark" aria-hidden="true"></span>
+            <span class="brand__text">
+              <span class="brand__name">ShelfSpace</span>
+              <span class="brand__tag">Library System</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            id="sidebar-mobile-close"
+            class="icon-btn sidebar__mobile-close"
+            aria-label="Close navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
-        <button
-          type="button"
-          id="nav-close"
-          class="icon-btn sidebar__close"
-          aria-label="Close navigation menu"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+
+        <nav class="nav-list" aria-label="Main sections">
+          <button type="button" class="nav-item is-active" data-nav="dashboard" title="Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span class="nav-item__label">Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="catalogue" title="Book Catalogue">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="nav-item__label">Book Catalogue</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="search" title="Search Books">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="nav-item__label">Search Books</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="checkout" title="Borrow / Checkout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            <span class="nav-item__label">Borrow / Checkout</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="return" title="Return Books">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+            <span class="nav-item__label">Return Books</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="loans" title="Loan Management">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span class="nav-item__label">Loan Management</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="stats" title="System Statistics">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span class="nav-item__label">System Statistics</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="about" title="Settings & About">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.41 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-item__label">Settings / About</span>
+          </button>
+        </nav>
       </div>
 
-      <nav class="nav-list" role="tablist" aria-orientation="vertical">
-        <button type="button" class="nav-item is-active" data-view="dashboard" role="tab" aria-selected="true" aria-controls="view-dashboard">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="9" rx="1"></rect>
-            <rect x="14" y="3" width="7" height="5" rx="1"></rect>
-            <rect x="14" y="12" width="7" height="9" rx="1"></rect>
-            <rect x="3" y="16" width="7" height="5" rx="1"></rect>
-          </svg>
-          <span>Dashboard</span>
+      <div class="sidebar__bottom">
+        <button
+          type="button"
+          id="sidebar-collapse-btn"
+          class="nav-item nav-item--collapse"
+          aria-label="Collapse sidebar"
+          aria-expanded="true"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          <span class="nav-item__label">Collapse Sidebar</span>
         </button>
-
-        <button type="button" class="nav-item" data-view="catalogue" role="tab" aria-selected="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
-          </svg>
-          <span>Book Catalogue</span>
-        </button>
-
-        <button type="button" class="nav-item" data-view="checkout" role="tab" aria-selected="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 5v14"></path>
-            <path d="m19 12-7 7-7-7"></path>
-          </svg>
-          <span>Checkout Book</span>
-        </button>
-
-        <button type="button" class="nav-item" data-view="return" role="tab" aria-selected="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 14 4 9l5-5"></path>
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"></path>
-          </svg>
-          <span>Return Book</span>
-        </button>
-      </nav>
-
-      <div class="sidebar__footer">
-        <a href="/docs" target="_blank" rel="noopener noreferrer" class="sidebar__link">
-          <span>Swagger API Docs</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-        </a>
       </div>
     </aside>
 
     <!-- Main Workspace -->
-    <main class="main-content" id="main-content">
-      <!-- VIEW 1: DASHBOARD -->
-      <section id="view-dashboard" class="view is-active" aria-labelledby="dashboard-title">
-        <header class="page-header">
-          <p class="eyebrow">Library Overview</p>
-          <h1 id="dashboard-title" class="page-title">Welcome to ShelfSpace</h1>
-          <p class="page-subtitle">Manage your library, discover books and keep track of lending activity.</p>
-        </header>
-
-        <div class="stats-grid" aria-label="Library statistics">
-          <article class="stat-card">
-            <span class="stat-card__label">Total Books</span>
-            <strong class="stat-card__value" id="stat-total-books">—</strong>
-            <span class="stat-card__meta">Indexed in catalog</span>
-          </article>
-
-          <article class="stat-card">
-            <span class="stat-card__label">Catalog Pages</span>
-            <strong class="stat-card__value" id="stat-total-pages">—</strong>
-            <span class="stat-card__meta">At 10 books per page</span>
-          </article>
-
-          <article class="stat-card">
-            <span class="stat-card__label">Session Checkouts</span>
-            <strong class="stat-card__value" id="stat-session-loans">0</strong>
-            <span class="stat-card__meta">Active loans this session</span>
-          </article>
-
-          <article class="stat-card stat-card--muted">
-            <span class="stat-card__label">Physical Copies</span>
-            <strong class="stat-card__value stat-card__value--na">N/A</strong>
-            <span class="stat-card__meta">Copy counts not exposed by API</span>
-          </article>
-        </div>
-
-        <div class="dashboard-split">
-          <section class="panel" aria-labelledby="featured-heading">
-            <div class="panel__header">
-              <div>
-                <h2 id="featured-heading" class="panel__title">Featured from Catalogue</h2>
-                <p class="panel__subtitle">First titles from the live catalog</p>
-              </div>
-              <button type="button" class="btn btn--ghost btn--sm" data-nav-jump="catalogue">
-                Browse all
-              </button>
-            </div>
-            <div id="dashboard-featured" class="featured-list" aria-live="polite">
-              <div class="loading-row">Loading catalogue…</div>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="activity-heading">
-            <div class="panel__header">
-              <div>
-                <h2 id="activity-heading" class="panel__title">Recent Lending Activity</h2>
-                <p class="panel__subtitle">Loans recorded during this session</p>
-              </div>
-              <button type="button" class="btn btn--ghost btn--sm" data-nav-jump="checkout">
-                New checkout
-              </button>
-            </div>
-            <div id="dashboard-activity" class="activity-list">
-              <div class="empty-state empty-state--compact">
-                <p>No checkouts recorded in this session yet.</p>
-                <span>Check out a book to see its Loan ID and due date here.</span>
-              </div>
-            </div>
-          </section>
-        </div>
-      </section>
-
-      <!-- VIEW 2: BOOK CATALOGUE & SEARCH -->
-      <section id="view-catalogue" class="view" aria-labelledby="catalogue-title" hidden>
-        <header class="page-header page-header--row">
-          <div>
-            <p class="eyebrow">Collection</p>
-            <h1 id="catalogue-title" class="page-title">Book Catalogue</h1>
-            <p class="page-subtitle">Browse all titles or search by book title and author with relevance ranking.</p>
-          </div>
-        </header>
-
-        <!-- Search Bar -->
-        <div class="search-toolbar">
-          <form id="search-form" class="search-box" role="search" novalidate>
-            <label for="search-input" class="sr-only">Search books by title or author</label>
-            <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </svg>
-            <input
-              type="search"
-              id="search-input"
-              class="search-box__input"
-              placeholder="Search by title or author (e.g. python, clean, martin)…"
-              autocomplete="off"
-            />
-            <button
-              type="button"
-              id="search-clear"
-              class="search-box__clear"
-              aria-label="Clear search"
-              hidden
-            >
-              Clear
-            </button>
-            <button type="submit" id="search-submit" class="btn btn--primary btn--sm">
-              Search
-            </button>
-          </form>
-
-          <div class="catalogue-controls" id="pagination-size-wrap">
-            <label for="page-size-select" class="control-label">Per page</label>
-            <select id="page-size-select" class="select-input">
-              <option value="10" selected>10</option>
-              <option value="20">20</option>
-              <option value="50">50</option>
-            </select>
+    <div class="workspace">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="icon-btn topbar__mobile-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb" aria-label="Current location">
+            <span class="breadcrumb__root">ShelfSpace</span>
+            <span class="breadcrumb__sep" aria-hidden="true">/</span>
+            <span id="topbar-title" class="breadcrumb__current">Dashboard</span>
           </div>
         </div>
 
-        <!-- Status Bar -->
-        <div class="catalogue-status" id="catalogue-status" aria-live="polite"></div>
-
-        <!-- Inline Error Banner -->
-        <div id="catalogue-error" class="alert alert--error" role="alert" hidden></div>
-
-        <!-- Book Grid -->
-        <div id="catalogue-grid" class="book-grid" aria-live="polite"></div>
-
-        <!-- Pagination Controls -->
-        <nav id="pagination-bar" class="pagination-bar" aria-label="Catalogue pagination" hidden>
-          <button type="button" id="prev-page" class="btn btn--secondary btn--sm">
-            Previous
+        <div class="topbar__right">
+          <button type="button" id="topbar-search-shortcut" class="topbar-search-btn" title="Jump to Search Books">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Quick Search</span>
+            <kbd>/</kbd>
           </button>
-          <span id="page-indicator" class="pagination-bar__info">Page 1 of 1</span>
-          <button type="button" id="next-page" class="btn btn--secondary btn--sm">
-            Next
+
+          <button type="button" id="topbar-loans-pill" class="status-pill" data-nav="loans" title="View active loans">
+            <span class="status-pill__dot" aria-hidden="true"></span>
+            <span id="topbar-active-loans">0 active</span>
           </button>
-        </nav>
-      </section>
 
-      <!-- VIEW 3: CHECKOUT BOOK -->
-      <section id="view-checkout" class="view" aria-labelledby="checkout-title" hidden>
-        <header class="page-header">
-          <p class="eyebrow">Lending Desk</p>
-          <h1 id="checkout-title" class="page-title">Checkout Book</h1>
-          <p class="page-subtitle">Assign an available physical copy to a borrower for a 14-day loan period.</p>
-        </header>
-
-        <div class="form-layout">
-          <form id="checkout-form" class="card form-card" novalidate>
-            <div class="field">
-              <label for="checkout-isbn" class="field__label">Book ISBN</label>
-              <input
-                type="text"
-                id="checkout-isbn"
-                name="isbn"
-                class="field__input field__input--mono"
-                placeholder="e.g. 9780132350884"
-                required
-                autocomplete="off"
-              />
-              <span class="field__hint">Select a book from the Catalogue to auto-fill its ISBN, or enter it directly.</span>
-            </div>
-
-            <div class="field">
-              <label for="checkout-borrower" class="field__label">Borrower's Name</label>
-              <input
-                type="text"
-                id="checkout-borrower"
-                name="borrower_name"
-                class="field__input"
-                placeholder="e.g. Alex Morgan"
-                required
-                autocomplete="name"
-              />
-            </div>
-
-            <div id="checkout-feedback" class="alert" role="alert" hidden></div>
-
-            <div class="form-actions">
-              <button type="submit" id="checkout-submit" class="btn btn--primary">
-                <span class="btn__spinner" aria-hidden="true" hidden></span>
-                <span class="btn__label">Complete Checkout</span>
-              </button>
-              <button type="button" id="checkout-reset" class="btn btn--ghost">
-                Clear Form
-              </button>
-            </div>
-          </form>
-
-          <aside id="checkout-receipt" class="card receipt-card" aria-live="polite" hidden>
-            <div class="receipt-card__badge">Loan Created</div>
-            <h2 class="receipt-card__title" id="receipt-book-title"></h2>
-            <dl class="receipt-list">
-              <div>
-                <dt>Loan ID</dt>
-                <dd class="mono" id="receipt-loan-id"></dd>
-              </div>
-              <div>
-                <dt>Copy ID</dt>
-                <dd class="mono" id="receipt-copy-id"></dd>
-              </div>
-              <div>
-                <dt>Borrower</dt>
-                <dd id="receipt-borrower"></dd>
-              </div>
-              <div>
-                <dt>Due Date</dt>
-                <dd class="mono" id="receipt-due-date"></dd>
-              </div>
-            </dl>
-            <div class="receipt-card__actions">
-              <button type="button" id="receipt-copy-btn" class="btn btn--secondary btn--sm">
-                Copy Loan ID
-              </button>
-              <button type="button" id="receipt-return-btn" class="btn btn--ghost btn--sm">
-                Go to Return
-              </button>
-            </div>
-          </aside>
+          <div class="identity-pill" title="Active storage backend">
+            <span id="topbar-storage-mode">SQLite</span>
+          </div>
         </div>
-      </section>
+      </header>
 
-      <!-- VIEW 4: RETURN BOOK -->
-      <section id="view-return" class="view" aria-labelledby="return-title" hidden>
-        <header class="page-header">
-          <p class="eyebrow">Lending Desk</p>
-          <h1 id="return-title" class="page-title">Return Book</h1>
-          <p class="page-subtitle">Close an active loan by Loan ID and restore physical copy availability.</p>
-        </header>
+      <main class="main-content" id="main-content">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view is-active" aria-labelledby="dash-heading">
+          <div class="hero-banner">
+            <div class="hero-banner__copy">
+              <p class="eyebrow">Library Desk Overview</p>
+              <h1 id="dash-heading" class="hero-banner__title">Welcome to ShelfSpace</h1>
+              <p class="hero-banner__subtitle">Manage your collection, discover titles with relevance-ranked search, and track physical copy lending in real time.</p>
+            </div>
+            <div class="hero-banner__actions">
+              <button type="button" class="btn btn--primary" data-nav="checkout">Borrow a Book</button>
+              <button type="button" class="btn btn--secondary" data-nav="search">Search Catalogue</button>
+            </div>
+          </div>
 
-        <div class="form-layout">
-          <form id="return-form" class="card form-card" novalidate>
-            <div class="field">
-              <label for="return-loan-id" class="field__label">Loan ID</label>
-              <input
-                type="text"
-                id="return-loan-id"
-                name="loan_id"
-                class="field__input field__input--mono"
-                placeholder="e.g. LOAN-A1B2C3D4"
-                required
-                autocomplete="off"
-              />
-              <span class="field__hint">Enter the Loan ID issued during checkout.</span>
+          <div class="stats-grid" aria-label="Library overview metrics">
+            <article class="stat-card">
+              <span class="stat-card__label">Total Books</span>
+              <strong class="stat-card__value" id="dash-total-books">—</strong>
+              <span class="stat-card__meta">Cataloged titles</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-card__label">Total Copies</span>
+              <strong class="stat-card__value" id="dash-total-copies">—</strong>
+              <span class="stat-card__meta">Physical inventory</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-card__label">Available Copies</span>
+              <strong class="stat-card__value stat-card__value--success" id="dash-available-copies">—</strong>
+              <span class="stat-card__meta">Ready to borrow</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-card__label">Active Loans</span>
+              <strong class="stat-card__value stat-card__value--accent" id="dash-active-loans">—</strong>
+              <span class="stat-card__meta">Currently checked out</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-card__label">Overdue Loans</span>
+              <strong class="stat-card__value stat-card__value--warn" id="dash-overdue-loans">—</strong>
+              <span class="stat-card__meta">Past due date</span>
+            </article>
+          </div>
+
+          <div class="quick-actions-bar" aria-label="Quick actions">
+            <button type="button" class="quick-action" data-nav="catalogue">
+              <span class="quick-action__title">Browse Catalogue</span>
+              <span class="quick-action__desc">Explore paginated titles &amp; availability</span>
+            </button>
+            <button type="button" class="quick-action" data-nav="search">
+              <span class="quick-action__title">Search Books</span>
+              <span class="quick-action__desc">Relevance-ranked title &amp; author lookup</span>
+            </button>
+            <button type="button" class="quick-action" data-nav="checkout">
+              <span class="quick-action__title">Checkout a Book</span>
+              <span class="quick-action__desc">Assign an available copy for 14 days</span>
+            </button>
+            <button type="button" class="quick-action" data-nav="return">
+              <span class="quick-action__title">Return a Book</span>
+              <span class="quick-action__desc">Close an active loan and restore copy</span>
+            </button>
+          </div>
+
+          <div class="dashboard-split">
+            <section class="panel" aria-labelledby="dash-activity-title">
+              <div class="panel__header">
+                <div>
+                  <h2 id="dash-activity-title" class="panel__title">Library Activity</h2>
+                  <p class="panel__subtitle">Recent lending records from the backend</p>
+                </div>
+                <button type="button" class="btn btn--ghost btn--sm" data-nav="loans">Manage all</button>
+              </div>
+              <div id="dash-activity-list" class="activity-list" aria-live="polite">
+                <div class="skeleton-list"><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="dash-cache-title">
+              <div class="panel__header">
+                <div>
+                  <h2 id="dash-cache-title" class="panel__title">Search Cache Performance</h2>
+                  <p class="panel__subtitle">Live LRU telemetry from <span class="mono">/stats</span></p>
+                </div>
+                <button type="button" id="dash-refresh-stats" class="btn btn--ghost btn--sm">Refresh</button>
+              </div>
+              <div id="dash-cache-error" class="alert alert--error" role="alert" hidden></div>
+              <div class="cache-metrics-grid">
+                <div class="metric-tile">
+                  <span class="metric-tile__label">Cache Hits</span>
+                  <strong class="metric-tile__value mono" id="dash-cache-hits">0</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-tile__label">Cache Misses</span>
+                  <strong class="metric-tile__value mono" id="dash-cache-misses">0</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-tile__label">Hit Rate</span>
+                  <strong class="metric-tile__value mono" id="dash-cache-rate">0.0%</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-tile__label">Occupancy</span>
+                  <strong class="metric-tile__value mono" id="dash-cache-occ">0 / 100</strong>
+                </div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-label"><span>Hit Rate</span><span class="mono" id="dash-bar-rate-label">0.0%</span></div>
+                <div class="progress-track"><div id="dash-bar-rate" class="progress-fill" style="width:0%"></div></div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-label"><span>Cache Occupancy</span><span class="mono" id="dash-bar-occ-label">0 / 100</span></div>
+                <div class="progress-track"><div id="dash-bar-occ" class="progress-fill progress-fill--soft" style="width:0%"></div></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 2. BOOK CATALOGUE -->
+        <section id="view-catalogue" class="view" aria-labelledby="cat-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="cat-heading" class="section-title">Book Catalogue</h1>
+              <p class="section-subtitle">Browse all titles, sort by metadata or availability, and inspect copy details.</p>
+            </div>
+            <button type="button" id="cat-refresh-btn" class="btn btn--secondary btn--sm">Refresh</button>
+          </div>
+
+          <div class="toolbar">
+            <form id="cat-search-form" class="search-field" role="search" novalidate>
+              <label for="cat-search-input" class="sr-only">Search catalogue</label>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="cat-search-input" placeholder="Filter via backend search (title or author)…" autocomplete="off" />
+              <button type="button" id="cat-search-clear" class="chip-clear" hidden>Clear</button>
+              <button type="submit" class="btn btn--primary btn--sm">Search</button>
+            </form>
+
+            <div class="toolbar__controls">
+              <label for="cat-sort-select" class="control-label">Sort</label>
+              <select id="cat-sort-select" class="select-input">
+                <option value="default">Default Order</option>
+                <option value="title-asc">Title A–Z</option>
+                <option value="title-desc">Title Z–A</option>
+                <option value="author-asc">Author A–Z</option>
+                <option value="availability">Availability</option>
+              </select>
+
+              <label for="cat-size-select" class="control-label" id="cat-size-label">Per page</label>
+              <select id="cat-size-select" class="select-input">
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="cat-status" class="status-line" aria-live="polite"></div>
+          <div id="cat-error" class="alert alert--error" role="alert" hidden></div>
+          <div id="cat-grid" class="book-grid" aria-live="polite"></div>
+
+          <nav id="cat-pagination" class="pagination-bar" aria-label="Catalogue pagination" hidden>
+            <button type="button" id="cat-prev" class="btn btn--secondary btn--sm">Previous</button>
+            <span id="cat-page-info" class="pagination-bar__info">Page 1 of 1</span>
+            <button type="button" id="cat-next" class="btn btn--secondary btn--sm">Next</button>
+          </nav>
+        </section>
+
+        <!-- 3. DEDICATED SEARCH -->
+        <section id="view-search" class="view" aria-labelledby="search-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="search-heading" class="section-title">Search Books</h1>
+              <p class="section-subtitle">Powered by ShelfSpace's additive relevance-ranking engine (+10 exact title, +5 partial title, +3 author).</p>
+            </div>
+          </div>
+
+          <div class="search-hero panel">
+            <form id="dedicated-search-form" class="search-field search-field--lg" role="search" novalidate>
+              <label for="dedicated-search-input" class="sr-only">Search books by title or author</label>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="dedicated-search-input" placeholder="Try 'python', 'clean', 'martin', or 'algorithms'…" autocomplete="off" />
+              <button type="button" id="dedicated-search-clear" class="chip-clear" hidden>Clear</button>
+              <button type="submit" class="btn btn--primary">Search</button>
+            </form>
+            <div class="search-suggestions">
+              <span>Popular queries:</span>
+              <button type="button" class="pill-btn" data-query="python">python</button>
+              <button type="button" class="pill-btn" data-query="clean">clean</button>
+              <button type="button" class="pill-btn" data-query="design">design</button>
+              <button type="button" class="pill-btn" data-query="martin">martin</button>
+            </div>
+          </div>
+
+          <div id="search-status" class="status-line" aria-live="polite"></div>
+          <div id="search-error" class="alert alert--error" role="alert" hidden></div>
+          <div id="search-results" class="book-grid" aria-live="polite">
+            <div class="empty-state" style="grid-column:1/-1;">
+              <p>Start typing to search the catalogue</p>
+              <span>Results are ranked by the backend and cached in the LRU search cache.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. BORROW / CHECKOUT -->
+        <section id="view-checkout" class="view" aria-labelledby="checkout-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="checkout-heading" class="section-title">Borrow / Checkout</h1>
+              <p class="section-subtitle">Select a book, verify physical copy availability, and issue a 14-day loan.</p>
+            </div>
+          </div>
+
+          <div class="split-form-layout">
+            <form id="checkout-form" class="panel form-panel" novalidate>
+              <div class="field">
+                <label for="checkout-book-select" class="field__label">Select from Catalogue (Optional)</label>
+                <select id="checkout-book-select" class="select-input select-input--full">
+                  <option value="">Choose a book to pre-fill ISBN…</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="checkout-isbn" class="field__label">Book ISBN <span aria-hidden="true">*</span></label>
+                <input type="text" id="checkout-isbn" class="field__input mono" placeholder="e.g. 9780132350884" required autocomplete="off" />
+              </div>
+
+              <div id="checkout-book-preview" class="preview-box" hidden>
+                <div>
+                  <strong id="preview-title"></strong>
+                  <span id="preview-author"></span>
+                </div>
+                <span id="preview-avail" class="badge"></span>
+              </div>
+
+              <div class="field">
+                <label for="checkout-borrower" class="field__label">Borrower's Name <span aria-hidden="true">*</span></label>
+                <input type="text" id="checkout-borrower" class="field__input" placeholder="e.g. Alex Morgan" required autocomplete="name" />
+              </div>
+
+              <div id="checkout-feedback" class="alert" role="alert" hidden></div>
+
+              <div class="form-actions">
+                <button type="submit" id="checkout-submit" class="btn btn--primary">
+                  <span class="btn__spinner" aria-hidden="true" hidden></span>
+                  <span class="btn__label">Confirm Checkout</span>
+                </button>
+                <button type="button" id="checkout-reset" class="btn btn--ghost">Clear</button>
+              </div>
+            </form>
+
+            <aside id="checkout-receipt" class="panel receipt-panel" aria-live="polite" hidden>
+              <span class="badge badge--success">Loan Issued</span>
+              <h2 class="receipt-panel__title" id="receipt-title"></h2>
+              <dl class="kv-list">
+                <div><dt>Loan ID</dt><dd class="mono" id="receipt-loan-id"></dd></div>
+                <div><dt>Copy ID</dt><dd class="mono" id="receipt-copy-id"></dd></div>
+                <div><dt>Borrower</dt><dd id="receipt-borrower"></dd></div>
+                <div><dt>Due Date</dt><dd class="mono" id="receipt-due-date"></dd></div>
+              </dl>
+              <div class="form-actions" style="margin-top:16px;">
+                <button type="button" id="receipt-copy-btn" class="btn btn--secondary btn--sm">Copy Loan ID</button>
+                <button type="button" id="receipt-to-return-btn" class="btn btn--ghost btn--sm">Go to Return</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 5. RETURN BOOKS -->
+        <section id="view-return" class="view" aria-labelledby="return-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="return-heading" class="section-title">Return Books</h1>
+              <p class="section-subtitle">Select an active loan or look up a Loan ID to restore copy availability.</p>
+            </div>
+            <button type="button" id="return-refresh-active" class="btn btn--secondary btn--sm">Refresh Active Loans</button>
+          </div>
+
+          <div class="split-form-layout">
+            <form id="return-form" class="panel form-panel" novalidate>
+              <div class="field">
+                <label for="return-loan-id" class="field__label">Loan ID <span aria-hidden="true">*</span></label>
+                <input type="text" id="return-loan-id" class="field__input mono" placeholder="e.g. LOAN-A1B2C3D4" required autocomplete="off" />
+              </div>
+
+              <div class="field">
+                <span class="field__label">Active Loans (Quick Select)</span>
+                <div id="return-active-list" class="quick-loan-list">
+                  <span class="muted-note">Loading active loans…</span>
+                </div>
+              </div>
+
+              <div id="return-feedback" class="alert" role="alert" hidden></div>
+
+              <div class="form-actions">
+                <button type="submit" id="return-submit" class="btn btn--primary">
+                  <span class="btn__spinner" aria-hidden="true" hidden></span>
+                  <span class="btn__label">Confirm Return</span>
+                </button>
+                <button type="button" id="return-lookup-btn" class="btn btn--secondary">Look Up Loan</button>
+              </div>
+            </form>
+
+            <aside id="return-detail" class="panel receipt-panel" aria-live="polite" hidden>
+              <span class="badge" id="return-detail-badge">Loan Details</span>
+              <h2 class="receipt-panel__title" id="return-detail-title"></h2>
+              <dl class="kv-list">
+                <div><dt>Loan ID</dt><dd class="mono" id="return-detail-id"></dd></div>
+                <div><dt>Copy ID</dt><dd class="mono" id="return-detail-copy"></dd></div>
+                <div><dt>Borrower</dt><dd id="return-detail-borrower"></dd></div>
+                <div><dt>Due Date</dt><dd class="mono" id="return-detail-due"></dd></div>
+                <div><dt>Status</dt><dd id="return-detail-status"></dd></div>
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 6. LOAN MANAGEMENT -->
+        <section id="view-loans" class="view" aria-labelledby="loans-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="loans-heading" class="section-title">Loan Management</h1>
+              <p class="section-subtitle">Inspect all lending records, filter by status, and process returns.</p>
+            </div>
+            <button type="button" id="loans-refresh-btn" class="btn btn--secondary btn--sm">Refresh</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-field">
+              <label for="loans-filter-input" class="sr-only">Filter loans</label>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="loans-filter-input" placeholder="Filter by borrower, book title, or Loan ID…" autocomplete="off" />
             </div>
 
-            <div id="return-quick-picks" class="quick-picks" hidden>
-              <span class="quick-picks__label">Active session loans:</span>
-              <div id="return-quick-list" class="quick-picks__list"></div>
+            <div class="filter-pills" role="group" aria-label="Filter by loan status">
+              <button type="button" class="pill-btn is-active" data-loan-filter="all">All</button>
+              <button type="button" class="pill-btn" data-loan-filter="active">Active</button>
+              <button type="button" class="pill-btn" data-loan-filter="overdue">Overdue</button>
+              <button type="button" class="pill-btn" data-loan-filter="returned">Returned</button>
             </div>
+          </div>
 
-            <div id="return-feedback" class="alert" role="alert" hidden></div>
-
-            <div class="form-actions">
-              <button type="submit" id="return-submit" class="btn btn--primary">
-                <span class="btn__spinner" aria-hidden="true" hidden></span>
-                <span class="btn__label">Return Copy</span>
-              </button>
-              <button type="button" id="lookup-loan-btn" class="btn btn--secondary">
-                Look Up Loan
-              </button>
+          <div id="loans-error" class="alert alert--error" role="alert" hidden></div>
+          <div class="panel table-panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Loan ID</th>
+                    <th>Book Title</th>
+                    <th>Borrower</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="loans-tbody"></tbody>
+              </table>
             </div>
-          </form>
+            <div id="loans-empty" class="empty-state" hidden>
+              <p>No loans match the current filter</p>
+              <span>Check out a book or adjust your status filter.</span>
+            </div>
+          </div>
+        </section>
 
-          <aside id="return-receipt" class="card receipt-card" aria-live="polite" hidden>
-            <div class="receipt-card__badge" id="return-badge">Loan Details</div>
-            <h2 class="receipt-card__title" id="return-book-title"></h2>
-            <dl class="receipt-list">
-              <div>
-                <dt>Loan ID</dt>
-                <dd class="mono" id="return-detail-loan-id"></dd>
+        <!-- 7. SYSTEM STATISTICS -->
+        <section id="view-stats" class="view" aria-labelledby="sysstats-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="sysstats-heading" class="section-title">System Statistics</h1>
+              <p class="section-subtitle">Real-time inventory, lending lifecycle, and LRU search cache metrics.</p>
+            </div>
+            <button type="button" id="sysstats-refresh-btn" class="btn btn--secondary btn--sm">Refresh Metrics</button>
+          </div>
+
+          <div class="stats-two-col">
+            <section class="panel">
+              <h2 class="panel__title" style="margin-bottom:14px;">Inventory &amp; Copy Availability</h2>
+              <div class="cache-metrics-grid" style="margin-bottom:16px;">
+                <div class="metric-tile"><span class="metric-tile__label">Total Books</span><strong class="metric-tile__value mono" id="sys-total-books">—</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Total Copies</span><strong class="metric-tile__value mono" id="sys-total-copies">—</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Available</span><strong class="metric-tile__value mono" id="sys-avail-copies">—</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Checked Out</span><strong class="metric-tile__value mono" id="sys-unavail-copies">—</strong></div>
               </div>
-              <div>
-                <dt>Copy ID</dt>
-                <dd class="mono" id="return-detail-copy-id"></dd>
+              <div class="bar-group">
+                <div class="bar-label"><span>Copy Availability Ratio</span><span class="mono" id="sys-avail-pct">0%</span></div>
+                <div class="progress-track"><div id="sys-avail-bar" class="progress-fill progress-fill--success" style="width:0%"></div></div>
               </div>
-              <div>
-                <dt>Borrower</dt>
-                <dd id="return-detail-borrower"></dd>
+            </section>
+
+            <section class="panel">
+              <h2 class="panel__title" style="margin-bottom:14px;">Loan Lifecycle</h2>
+              <div class="cache-metrics-grid" style="margin-bottom:16px;">
+                <div class="metric-tile"><span class="metric-tile__label">Active Loans</span><strong class="metric-tile__value mono" id="sys-active-loans">—</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Returned Loans</span><strong class="metric-tile__value mono" id="sys-returned-loans">—</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Overdue Loans</span><strong class="metric-tile__value mono" id="sys-overdue-loans">—</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Storage Mode</span><strong class="metric-tile__value" id="sys-storage">—</strong></div>
               </div>
-              <div>
-                <dt>Due Date</dt>
-                <dd class="mono" id="return-detail-due-date"></dd>
+              <div class="bar-group">
+                <div class="bar-label"><span>Return Completion</span><span class="mono" id="sys-return-pct">0%</span></div>
+                <div class="progress-track"><div id="sys-return-bar" class="progress-fill" style="width:0%"></div></div>
               </div>
-              <div>
-                <dt>Status</dt>
-                <dd id="return-detail-status"></dd>
+            </section>
+
+            <section class="panel" style="grid-column: 1 / -1;">
+              <h2 class="panel__title" style="margin-bottom:14px;">LRU Search Cache Analytics (<span class="mono">/stats</span>)</h2>
+              <div class="stats-grid" style="margin-bottom:14px;">
+                <div class="metric-tile"><span class="metric-tile__label">Cache Hits</span><strong class="metric-tile__value mono" id="sys-cache-hits">0</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Cache Misses</span><strong class="metric-tile__value mono" id="sys-cache-misses">0</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Hit Rate</span><strong class="metric-tile__value mono" id="sys-cache-rate">0.0%</strong></div>
+                <div class="metric-tile"><span class="metric-tile__label">Occupancy / Max</span><strong class="metric-tile__value mono" id="sys-cache-occ">0 / 100</strong></div>
               </div>
-            </dl>
-          </aside>
-        </div>
-      </section>
-    </main>
+              <div class="bar-group">
+                <div class="bar-label"><span>Hit Rate</span><span class="mono" id="sys-cache-rate-label">0.0%</span></div>
+                <div class="progress-track"><div id="sys-cache-bar" class="progress-fill" style="width:0%"></div></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 8. SETTINGS / ABOUT -->
+        <section id="view-about" class="view" aria-labelledby="about-heading" hidden>
+          <div class="section-header">
+            <div>
+              <h1 id="about-heading" class="section-title">Settings &amp; About</h1>
+              <p class="section-subtitle">Runtime configuration, search scoring rules, and API documentation links.</p>
+            </div>
+          </div>
+
+          <div class="stats-two-col">
+            <section class="panel">
+              <h2 class="panel__title" style="margin-bottom:12px;">Runtime Configuration</h2>
+              <dl class="kv-list">
+                <div><dt>Application</dt><dd>ShelfSpace Library Management</dd></div>
+                <div><dt>Active Storage Backend</dt><dd class="mono" id="about-storage-mode">—</dd></div>
+                <div><dt>Loan Period</dt><dd>14 days</dd></div>
+                <div><dt>LRU Cache Capacity</dt><dd class="mono" id="about-cache-cap">100 queries</dd></div>
+              </dl>
+            </section>
+
+            <section class="panel">
+              <h2 class="panel__title" style="margin-bottom:12px;">API &amp; Developer Links</h2>
+              <div class="link-stack">
+                <a href="/docs" target="_blank" rel="noopener noreferrer" class="doc-link"><span>Swagger UI</span><span class="mono">/docs</span></a>
+                <a href="/redoc" target="_blank" rel="noopener noreferrer" class="doc-link"><span>ReDoc Reference</span><span class="mono">/redoc</span></a>
+                <a href="/openapi.json" target="_blank" rel="noopener noreferrer" class="doc-link"><span>OpenAPI Schema</span><span class="mono">/openapi.json</span></a>
+              </div>
+            </section>
+
+            <section class="panel" style="grid-column: 1 / -1;">
+              <h2 class="panel__title" style="margin-bottom:10px;">Search Relevance &amp; Concurrency Architecture</h2>
+              <p class="section-subtitle" style="margin-bottom:10px;">
+                Search results are scored case-insensitively inside <code>LibraryService.search_books()</code> (+10 exact title match, +5 title contains query, +3 author contains query), sorted by descending score with alphabetical title tie-breaking, and capped at 10 results.
+              </p>
+              <p class="section-subtitle">
+                In SQLite mode, <code>checkout()</code> and <code>return_copy()</code> execute inside atomic <code>BEGIN IMMEDIATE</code> transactions to prevent concurrent double-lending, and invalidate the LRU search cache upon commit.
+              </p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
-  <!-- Toast Region -->
+  <!-- Reusable Book Detail Modal -->
+  <div id="book-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-book-title" hidden>
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <span class="badge" id="modal-book-avail"></span>
+        <button type="button" class="icon-btn" data-modal-close aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <div class="modal-book-hero">
+          <div class="book-monogram book-monogram--lg" id="modal-book-monogram" aria-hidden="true"></div>
+          <div>
+            <h2 id="modal-book-title" class="modal__title"></h2>
+            <p id="modal-book-author" class="modal__subtitle"></p>
+          </div>
+        </div>
+        <dl class="kv-list" style="margin-top:16px;">
+          <div><dt>ISBN</dt><dd class="mono" id="modal-book-isbn"></dd></div>
+          <div><dt>Total Physical Copies</dt><dd class="mono" id="modal-book-total"></dd></div>
+          <div><dt>Available Copies</dt><dd class="mono" id="modal-book-available"></dd></div>
+        </dl>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--ghost" data-modal-close>Close</button>
+        <button type="button" id="modal-borrow-btn" class="btn btn--primary">Borrow This Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Confirmation Dialog -->
+  <div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal__backdrop" data-confirm-cancel></div>
+    <div class="modal__dialog modal__dialog--sm">
+      <div class="modal__header">
+        <h2 id="confirm-title" class="modal__title">Confirm Action</h2>
+      </div>
+      <div class="modal__body">
+        <p id="confirm-message" class="section-subtitle"></p>
+      </div>
+      <div class="modal__footer">
+        <button type="button" id="confirm-cancel-btn" class="btn btn--ghost" data-confirm-cancel>Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn--primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/static/app.js" defer></script>
